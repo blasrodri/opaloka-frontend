@@ -1,70 +1,182 @@
-# Getting Started with Create React App
+# Opaloka Frontend
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A modern, cloud-based frontend for the Opaloka vehicle management platform. Built with React 18, TypeScript, Material-UI, and Redux Toolkit.
 
-## Available Scripts
+## 🚀 Features
 
-In the project directory, you can run:
+- **Modern React 18** with TypeScript for type safety
+- **Material-UI v5** for beautiful, responsive UI components
+- **Redux Toolkit** for state management
+- **React Router v6** for client-side routing
+- **React Hook Form** with Yup validation
+- **Axios** for API communication
+- **Socket.io** for real-time updates
+- **Responsive Design** that works on all devices
+- **Dark/Light Theme** support
+- **Authentication** with JWT tokens
 
-### `npm start`
+## 📋 Prerequisites
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+- Node.js 16+ 
+- npm or yarn
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## 🛠️ Installation
 
-### `npm test`
+1. Clone the repository:
+```bash
+git clone <repository-url>
+cd opaloka-frontend
+```
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+2. Install dependencies:
+```bash
+npm install
+```
 
-### `npm run build`
+3. Start the development server:
+```bash
+npm start
+```
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+The application will be available at `http://localhost:3000`.
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+## 🏗️ Project Structure
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+```
+src/
+├── components/          # Reusable UI components
+│   ├── Auth/           # Authentication components
+│   └── Layout/         # Layout components (Header, Sidebar)
+├── constants/          # Application constants
+├── hooks/              # Custom React hooks
+├── pages/              # Page components
+│   ├── Auth/           # Authentication pages
+│   ├── Dashboard/      # Dashboard page
+│   ├── Vehicles/       # Vehicle management pages
+│   ├── Repairs/        # Repair management pages
+│   ├── Investors/      # Investor management pages
+│   └── ...            # Other feature pages
+├── services/           # API services
+│   └── api/           # API client configuration
+├── store/              # Redux store and slices
+│   └── slices/        # Redux slices
+├── theme/              # Material-UI theme configuration
+├── types/              # TypeScript type definitions
+├── utils/              # Utility functions
+└── App.tsx            # Main application component
+```
 
-### `npm run eject`
+## 🎨 Design System
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+### Colors
+- **Primary**: #1976d2 (Blue)
+- **Secondary**: #dc004e (Pink)
+- **Success**: #2e7d32 (Green)
+- **Warning**: #ed6c02 (Orange)
+- **Error**: #d32f2f (Red)
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+### Typography
+- **Primary Font**: Inter
+- **Font Sizes**: 12px, 14px, 16px, 18px, 20px, 24px, 32px, 48px
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+### Spacing
+- **Base Unit**: 8px
+- **Scale**: 8px, 16px, 24px, 32px, 48px, 64px, 96px
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+## 📱 Pages
 
-## Learn More
+### Authentication
+- `/login` - User login
+- `/register` - User registration
+- `/forgot-password` - Password recovery
+- `/reset-password` - Password reset
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+### Main Application
+- `/dashboard` - Main dashboard with overview
+- `/vehicles` - Vehicle management
+- `/vehicles/:id` - Vehicle details
+- `/repairs` - Repair management
+- `/repairs/:id` - Repair details
+- `/investors` - Investor management
+- `/investors/:id` - Investor details
+- `/investments` - Investment management
+- `/sales` - Sales tracking
+- `/documents` - Document management
+- `/alerts` - Alert center
+- `/notifications` - Notification center
+- `/reports` - Reports and analytics
+- `/settings` - Application settings
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+## 🔧 Development
 
-### Code Splitting
+### Available Scripts
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+- `npm start` - Start development server
+- `npm build` - Build for production
+- `npm test` - Run tests
+- `npm lint` - Run ESLint
+- `npm lint:fix` - Fix ESLint issues
+- `npm format` - Format code with Prettier
+- `npm type-check` - Run TypeScript type checking
 
-### Analyzing the Bundle Size
+### Code Standards
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+- **TypeScript**: Strict mode enabled
+- **ESLint**: Airbnb config with custom rules
+- **Prettier**: Consistent formatting
+- **Husky**: Pre-commit hooks
+- **Conventional Commits**: Standard commit messages
 
-### Making a Progressive Web App
+## 🌐 API Integration
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+The application integrates with the Opaloka backend API:
 
-### Advanced Configuration
+- **Base URL**: `http://localhost:8080` (development)
+- **Authentication**: JWT tokens
+- **Real-time**: WebSocket connections
+- **File Upload**: AWS S3 integration
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+## 🚀 Deployment
 
-### Deployment
+### Environment Variables
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+Create a `.env` file in the root directory:
 
-### `npm run build` fails to minify
+```env
+REACT_APP_API_URL=https://api.opaloka.com
+REACT_APP_WS_URL=wss://ws.opaloka.com
+REACT_APP_S3_BUCKET=opaloka-uploads
+REACT_APP_SENTRY_DSN=your-sentry-dsn
+REACT_APP_GA_ID=your-ga-id
+```
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+### Build for Production
+
+```bash
+npm run build
+```
+
+The build artifacts will be stored in the `build/` directory.
+
+## 📊 Performance Targets
+
+- **First Contentful Paint**: < 1.5s
+- **Largest Contentful Paint**: < 2.5s
+- **Cumulative Layout Shift**: < 0.1
+- **First Input Delay**: < 100ms
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Run tests and linting
+5. Submit a pull request
+
+## 📄 License
+
+This project is licensed under the MIT License.
+
+## 🆘 Support
+
+For support and questions, please contact the development team.
