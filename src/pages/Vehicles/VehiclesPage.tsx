@@ -32,6 +32,7 @@ import {
   Edit,
   Delete,
   FilterList,
+  Build,
 } from '@mui/icons-material';
 import { useAppDispatch, useAppSelector } from '@/hooks/redux';
 import { fetchVehicles, updateVehicle, createVehicle } from '@/store/slices/vehicleSlice';
@@ -40,6 +41,7 @@ import { formatCurrency, formatDate, getPhotoDisplayUrl } from '@/utils';
 import * as yup from 'yup';
 import PhotoUpload from '@/components/FileUpload/PhotoUpload';
 import vehicleService from '@/services/vehicleService';
+import { useNavigate } from 'react-router-dom';
 
 // Validation schema for vehicle form
 const vehicleValidationSchema = yup.object({
@@ -58,6 +60,7 @@ const vehicleValidationSchema = yup.object({
 
 const VehiclesPage: React.FC = () => {
   const dispatch = useAppDispatch();
+  const navigate = useNavigate();
   const { vehicles, loading, error } = useAppSelector((state) => state.vehicles);
   const [searchTerm, setSearchTerm] = useState('');
   const [stageFilter, setStageFilter] = useState<VehicleStage | ''>('');
@@ -97,6 +100,12 @@ const VehiclesPage: React.FC = () => {
   });
   const [addLoading, setAddLoading] = useState(false);
   const [addValidationErrors, setAddValidationErrors] = useState<Record<string, string>>({});
+
+  // Repairs dialog state
+  const [repairsDialogOpen, setRepairsDialogOpen] = useState(false);
+  const [selectedVehicleForRepairs, setSelectedVehicleForRepairs] = useState<Vehicle | null>(null);
+  const [vehicleRepairs, setVehicleRepairs] = useState<any[]>([]);
+  const [repairsLoading, setRepairsLoading] = useState(false);
 
   // Photo gallery dialog state
   const [photoGalleryOpen, setPhotoGalleryOpen] = useState(false);
@@ -349,6 +358,53 @@ const VehiclesPage: React.FC = () => {
     setPhotoGalleryOpen(false);
     setSelectedVehiclePhotos([]);
     setSelectedVehicleName('');
+  };
+
+  // Repairs handling
+  const handleViewRepairs = async (vehicle: Vehicle) => {
+    setSelectedVehicleForRepairs(vehicle);
+    setRepairsDialogOpen(true);
+    setRepairsLoading(true);
+
+    try {
+      // Fetch repairs for this specific vehicle
+      const response = await fetch(`${process.env.REACT_APP_API_URL || 'http://localhost:8080/api/v1'}/repairs?vehicle_id=${vehicle.id}`, {
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('opaloka_token')}`,
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setVehicleRepairs(data.repairs || data || []);
+      } else {
+        console.error('Failed to fetch repairs for vehicle:', vehicle.id);
+        setVehicleRepairs([]);
+      }
+    } catch (error) {
+      console.error('Error fetching repairs for vehicle:', error);
+      setVehicleRepairs([]);
+    } finally {
+      setRepairsLoading(false);
+    }
+  };
+
+  const handleRepairsDialogClose = () => {
+    setRepairsDialogOpen(false);
+    setSelectedVehicleForRepairs(null);
+    setVehicleRepairs([]);
+  };
+
+  const handleAddNewRepair = () => {
+    if (selectedVehicleForRepairs) {
+      // Store the selected vehicle license plate in localStorage so the repairs page can use it
+      localStorage.setItem('selectedVehicleForRepair', selectedVehicleForRepairs.license_plate);
+      // Close the dialog
+      handleRepairsDialogClose();
+      // Navigate to repairs page
+      navigate('/repairs');
+    }
   };
 
   const getStageColor = (stage: VehicleStage) => {
@@ -661,7 +717,16 @@ const VehiclesPage: React.FC = () => {
                       </IconButton>
                       <IconButton
                         size="small"
+                        onClick={() => handleViewRepairs(vehicle)}
+                        title="View repairs"
+                        color="primary"
+                      >
+                        <Build fontSize="small" />
+                      </IconButton>
+                      <IconButton
+                        size="small"
                         onClick={() => handleEditClick(vehicle)}
+                        title="Edit vehicle"
                       >
                         <Edit fontSize="small" />
                       </IconButton>
@@ -669,6 +734,7 @@ const VehiclesPage: React.FC = () => {
                         size="small"
                         color="error"
                         onClick={() => {/* TODO: Delete vehicle */ }}
+                        title="Delete vehicle"
                       >
                         <Delete fontSize="small" />
                       </IconButton>
@@ -1039,6 +1105,100 @@ const VehiclesPage: React.FC = () => {
         </DialogContent>
         <DialogActions>
           <Button onClick={handlePhotoGalleryClose}>
+            Close
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Repairs Dialog */}
+      <Dialog open={repairsDialogOpen} onClose={handleRepairsDialogClose} maxWidth="lg" fullWidth>
+        <DialogTitle>
+          <Typography variant="h6" gutterBottom>
+            Repairs for {selectedVehicleForRepairs?.license_plate} - {selectedVehicleForRepairs?.brand} {selectedVehicleForRepairs?.model}
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            {vehicleRepairs.length} repair{vehicleRepairs.length !== 1 ? 's' : ''} found • Stage: {selectedVehicleForRepairs?.current_stage}
+          </Typography>
+        </DialogTitle>
+        <DialogContent>
+          {repairsLoading ? (
+            <Box sx={{ display: 'flex', justifyContent: 'center', p: 3 }}>
+              <CircularProgress />
+            </Box>
+          ) : vehicleRepairs.length > 0 ? (
+            <TableContainer>
+              <Table>
+                <TableHead>
+                  <TableRow>
+                    <TableCell>Workshop</TableCell>
+                    <TableCell>Estimated Cost</TableCell>
+                    <TableCell>Actual Cost</TableCell>
+                    <TableCell>Duration</TableCell>
+                    <TableCell>Status</TableCell>
+                    <TableCell>Start Date</TableCell>
+                    <TableCell>Actions</TableCell>
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                  {vehicleRepairs.map((repair) => (
+                    <TableRow key={repair.id}>
+                      <TableCell>{repair.workshop_name}</TableCell>
+                      <TableCell>{formatCurrency(repair.estimated_cost)}</TableCell>
+                      <TableCell>
+                        {repair.actual_cost ? formatCurrency(repair.actual_cost) : '-'}
+                      </TableCell>
+                      <TableCell>
+                        <Box>
+                          <Typography variant="body2">
+                            {repair.estimated_duration} days
+                          </Typography>
+                          {repair.actual_duration && (
+                            <Typography variant="caption" color="text.secondary">
+                              Actual: {repair.actual_duration} days
+                            </Typography>
+                          )}
+                        </Box>
+                      </TableCell>
+                      <TableCell>
+                        <Chip
+                          label={repair.status}
+                          color={repair.status === 'completed' ? 'success' :
+                            repair.status === 'in_progress' ? 'primary' :
+                              repair.status === 'cancelled' ? 'error' : 'default'}
+                          size="small"
+                        />
+                      </TableCell>
+                      <TableCell>{formatDate(repair.start_date)}</TableCell>
+                      <TableCell>
+                        <IconButton
+                          size="small"
+                          onClick={() => {/* TODO: Navigate to repair detail */ }}
+                          title="View repair details"
+                        >
+                          <Visibility fontSize="small" />
+                        </IconButton>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </TableContainer>
+          ) : (
+            <Typography variant="body2" color="text.secondary" align="center" sx={{ mt: 2 }}>
+              No repairs found for this vehicle. Click "Add New Repair" to create the first repair.
+            </Typography>
+          )}
+        </DialogContent>
+        <DialogActions>
+          <Button
+            onClick={handleAddNewRepair}
+            variant="contained"
+            startIcon={<Add />}
+            color="primary"
+          >
+            Add New Repair
+          </Button>
+          <Button onClick={handleRepairsDialogClose}>
             Close
           </Button>
         </DialogActions>

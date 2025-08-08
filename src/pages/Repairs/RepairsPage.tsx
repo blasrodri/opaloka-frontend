@@ -339,6 +339,59 @@ const RepairsPage: React.FC = () => {
     }
   }, [selectedStages, addDialogOpen]);
 
+  // Check for pre-selected vehicle from vehicles page
+  useEffect(() => {
+    const selectedVehicleLicensePlate = localStorage.getItem('selectedVehicleForRepair');
+    if (selectedVehicleLicensePlate) {
+      console.log('RepairsPage: Found pre-selected vehicle license plate:', selectedVehicleLicensePlate);
+      // Clear the localStorage
+      localStorage.removeItem('selectedVehicleForRepair');
+      // Auto-open the add repair dialog
+      setAddDialogOpen(true);
+
+      // Find the vehicle by license plate and set it in the form
+      const findAndSelectVehicle = async () => {
+        try {
+          console.log('RepairsPage: Fetching vehicles for selection...');
+          const vehiclesData = await repairService.getLicensePlatesByStage([]); // Get all vehicles
+          console.log('RepairsPage: All available vehicles:', vehiclesData);
+          console.log('RepairsPage: Looking for license plate:', selectedVehicleLicensePlate);
+
+          const matchingVehicle = vehiclesData.find((v: any) => v.license_plate === selectedVehicleLicensePlate);
+
+          if (matchingVehicle) {
+            console.log('RepairsPage: Found matching vehicle:', matchingVehicle);
+            console.log('RepairsPage: Setting vehicle_id to:', matchingVehicle.id);
+
+            // Add a small delay to ensure the dialog is ready
+            setTimeout(() => {
+              setAddFormData(prev => ({
+                ...prev,
+                vehicle_id: matchingVehicle.id
+              }));
+              // Also set the vehicles state to ensure the dropdown has the data
+              setVehicles(vehiclesData);
+            }, 100);
+          } else {
+            console.log('RepairsPage: No matching vehicle found for license plate:', selectedVehicleLicensePlate);
+            console.log('RepairsPage: Available license plates:', vehiclesData.map((v: any) => v.license_plate));
+            // Still set the vehicles state so the dropdown works
+            setVehicles(vehiclesData);
+          }
+        } catch (error) {
+          console.error('RepairsPage: Error finding vehicle by license plate:', error);
+        }
+      };
+
+      findAndSelectVehicle();
+    }
+  }, []);
+
+  // Debug form data changes
+  useEffect(() => {
+    console.log('RepairsPage: Form data updated:', addFormData);
+  }, [addFormData]);
+
   if (loading) {
     return (
       <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '50vh' }}>
@@ -421,6 +474,22 @@ const RepairsPage: React.FC = () => {
             }}
           >
             Set Test Token
+          </Button>
+          <Button
+            variant="outlined"
+            onClick={() => {
+              console.log('RepairsPage: Testing vehicle selection');
+              if (vehicles.length > 0) {
+                const firstVehicle = vehicles[0];
+                console.log('RepairsPage: Setting first vehicle as test:', firstVehicle);
+                setAddFormData(prev => ({
+                  ...prev,
+                  vehicle_id: firstVehicle.id
+                }));
+              }
+            }}
+          >
+            Test Vehicle Selection
           </Button>
           <Button
             variant="contained"
@@ -585,6 +654,11 @@ const RepairsPage: React.FC = () => {
                   </MenuItem>
                   {(() => {
                     try {
+                      console.log('RepairsPage: Rendering vehicle dropdown with:', {
+                        selectedVehicleId: addFormData.vehicle_id,
+                        vehiclesCount: vehicles.length,
+                        vehicles: vehicles.map(v => ({ id: v.id, license_plate: v.license_plate }))
+                      });
                       // Safety check: ensure vehicles is an array
                       if (!Array.isArray(vehicles) || vehicles.length === 0) {
                         return (
